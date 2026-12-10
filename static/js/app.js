@@ -65,16 +65,7 @@ function debouncedCalculate() {
     debounceTimer = setTimeout(calculateFertilizer, 450);
 }
 
-// SHOW / HIDE Defuzz selector based on method
 document.getElementById('fis_method').addEventListener('change', function() {
-    const defuzzContainer = document.getElementById('defuzz_container');
-    if (this.value === 'sugeno') {
-        defuzzContainer.style.opacity = '0.4';
-        defuzzContainer.style.pointerEvents = 'none';
-    } else {
-        defuzzContainer.style.opacity = '1';
-        defuzzContainer.style.pointerEvents = 'auto';
-    }
     calculateFertilizer();
 });
 
@@ -84,8 +75,7 @@ document.getElementById('fis_method').addEventListener('change', function() {
 const presets = {
     subur: { ph: 6.3, moisture: 75, n_level: 50, p_level: 30, k_level: 30, label: 'Sawah Irigasi Subur (Indramayu)' },
     masam: { ph: 4.2, moisture: 72, n_level: 18, p_level: 10, k_level: 10, label: 'Lahan Gambut Masam (Riau)' },
-    kering: { ph: 6.5, moisture: 25, n_level: 20, p_level: 25, k_level: 30, label: 'Lahan Tadah Hujan Kering (NTB)' },
-    alkali: { ph: 8.0, moisture: 55, n_level: 35, p_level: 15, k_level: 22, label: 'Tanah Kapur / Basa (Gunungkidul)' }
+    kering: { ph: 6.5, moisture: 25, n_level: 20, p_level: 25, k_level: 30, label: 'Lahan Tadah Hujan Kering (NTB)' }
 };
 
 function loadScenarioPreset(key) {
@@ -120,12 +110,11 @@ async function calculateFertilizer() {
     const p_level = parseFloat(document.getElementById('p_num').value);
     const k_level = parseFloat(document.getElementById('k_num').value);
     const method = document.getElementById('fis_method').value;
-    const defuzz = document.getElementById('defuzz_method').value;
     const land_area_ha = parseFloat(document.getElementById('land_area').value) || 1.0;
 
     const payload = {
         ph, moisture, n_level, p_level, k_level,
-        method, defuzz_method: defuzz, land_area_ha
+        method, defuzz_method: 'centroid', land_area_ha
     };
 
     try {
@@ -172,15 +161,6 @@ function renderResults(data, method) {
     // Engine badge
     document.getElementById('engine_badge_info').textContent = `Metode: ${data.method}`;
 
-    // Fired Rules Trace (XAI)
-    renderFiredRules(data.fired_rules || []);
-
-    // Defuzz Chart (only Mamdani)
-    if (method === 'mamdani' && data.aggregation_curves) {
-        renderDefuzzChart(data.aggregation_curves, out);
-    } else if (method === 'sugeno') {
-        renderSugenoSingletonChart(data.singletons, data.outputs);
-    }
 }
 
 function renderFiredRules(rules) {

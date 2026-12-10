@@ -1,312 +1,141 @@
 {% extends "base.html" %}
 
-{% block title %}Kalkulator Dosis Pupuk Padi - Fuzzy Inference System{% endblock %}
+{% block title %}Kalkulator Dosis Pupuk Padi{% endblock %}
 
 {% block content %}
-<div class="space-y-6">
-
-    <!-- Top Hero Banner -->
-    <div class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 rounded-2xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
-        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="relative z-10 max-w-3xl">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/30 text-emerald-100 border border-emerald-400/30 mb-3">
-                <i data-lucide="brain" class="w-3.5 h-3.5"></i>
-                AI Reasoning System &bull; Balitbangtan Standard
-            </span>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                Penentuan Dosis Pupuk Tanaman Padi Sawah
-            </h1>
-            <p class="mt-2 text-emerald-100 text-sm sm:text-base leading-relaxed">
-                Inferensi presisi pupuk makro (Urea, SP-36, KCl) dan pembenah tanah (Dolomit) berbasis interaksi non-linear parameter pH, kelembapan tanah, dan status hara N-P-K.
-            </p>
-
-            <!-- Quick Presets -->
-            <div class="mt-5 flex flex-wrap items-center gap-2 pt-2 border-t border-emerald-600/60">
-                <span class="text-xs text-emerald-200 font-medium mr-1">Muat Cepat Skenario Lapangan:</span>
-                <button type="button" onclick="loadScenarioPreset('subur')" class="px-2.5 py-1 rounded-md text-xs bg-white/10 hover:bg-white/20 text-white font-medium transition border border-white/20">
-                    🌱 Sawah Irigasi Subur
-                </button>
-                <button type="button" onclick="loadScenarioPreset('masam')" class="px-2.5 py-1 rounded-md text-xs bg-white/10 hover:bg-white/20 text-white font-medium transition border border-white/20">
-                    ⚠️ Lahan Masam / Gambut
-                </button>
-                <button type="button" onclick="loadScenarioPreset('kering')" class="px-2.5 py-1 rounded-md text-xs bg-white/10 hover:bg-white/20 text-white font-medium transition border border-white/20">
-                    ☀️ Lahan Tadah Hujan Kering
-                </button>
-                <button type="button" onclick="loadScenarioPreset('alkali')" class="px-2.5 py-1 rounded-md text-xs bg-white/10 hover:bg-white/20 text-white font-medium transition border border-white/20">
-                    🪨 Tanah Berkapur / Basa
-                </button>
-            </div>
+<div class="space-y-5">
+    <section class="rounded-2xl bg-gradient-to-r from-emerald-800 to-teal-700 p-5 text-white shadow-lg">
+        <h1 class="text-2xl font-extrabold">Kalkulator Dosis Pupuk Padi</h1>
+        <p class="mt-1 text-sm text-emerald-100">Masukkan kondisi tanah, pilih metode, dan lihat rekomendasi dosis.</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+            <button type="button" onclick="loadScenarioPreset('subur')" class="rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/20">
+                Contoh Sawah Subur
+            </button>
+            <button type="button" onclick="loadScenarioPreset('masam')" class="rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/20">
+                Contoh Tanah Masam
+            </button>
+            <button type="button" onclick="loadScenarioPreset('kering')" class="rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/20">
+                Contoh Tanah Kering
+            </button>
         </div>
-    </div>
+    </section>
 
-    <!-- Stack input and output panels vertically at every screen size -->
-    <div class="grid grid-cols-1 gap-6">
-
-        <!-- INPUT CONTROLS -->
-        <div class="space-y-6">
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="sliders-horizontal" class="w-5 h-5 text-emerald-600"></i>
-                        <h2 class="text-lg font-bold text-slate-800">Parameter Tanah Aktual</h2>
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-[1.05fr_0.95fr]">
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 class="mb-4 text-lg font-bold text-slate-900">1. Data Tanah</h2>
+            <form id="fuzzyForm" class="space-y-4">
+                <div>
+                    <div class="mb-1 flex items-center justify-between">
+                        <label class="text-sm font-semibold text-slate-700">pH Tanah</label>
+                        <span id="ph_status_badge" class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">Optimal</span>
                     </div>
-                    <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-mono">Input Sensor</span>
-                </div>
-
-                <form id="fuzzyForm" class="space-y-5">
-                    <!-- 1. pH Tanah -->
-                    <div>
-                        <div class="flex justify-between items-center mb-1.5">
-                            <label class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
-                                <span>Derajat Keasaman (pH)</span>
-                                <span id="ph_status_badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Optimal</span>
-                            </label>
-                            <div class="flex items-center gap-1">
-                                <input type="number" id="ph_num" min="3.0" max="9.0" step="0.1" value="6.2" class="w-16 text-center font-mono text-sm py-1 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 font-bold text-emerald-700">
-                                <span class="text-xs text-slate-500 font-medium">pH</span>
-                            </div>
-                        </div>
+                    <div class="flex items-center gap-3">
                         <input type="range" id="ph_range" min="3.0" max="9.0" step="0.1" value="6.2" class="w-full">
-                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-                            <span>3.0 (Sangat Masam)</span>
-                            <span>6.5 (Optimal)</span>
-                            <span>9.0 (Basa)</span>
-                        </div>
+                        <input type="number" id="ph_num" min="3.0" max="9.0" step="0.1" value="6.2" class="w-20 rounded-lg border border-slate-300 px-2 py-1.5 text-center font-mono text-sm">
                     </div>
+                </div>
 
-                    <!-- 2. Kelembapan Tanah -->
-                    <div>
-                        <div class="flex justify-between items-center mb-1.5">
-                            <label class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
-                                <span>Kelembapan Lengas Tanah</span>
-                                <span id="moist_status_badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">Lembap</span>
-                            </label>
-                            <div class="flex items-center gap-1">
-                                <input type="number" id="moist_num" min="0" max="100" step="1" value="70" class="w-16 text-center font-mono text-sm py-1 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 font-bold text-blue-700">
-                                <span class="text-xs text-slate-500 font-medium">%</span>
-                            </div>
-                        </div>
+                <div>
+                    <div class="mb-1 flex items-center justify-between">
+                        <label class="text-sm font-semibold text-slate-700">Kelembapan Tanah</label>
+                        <span id="moist_status_badge" class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-bold text-blue-800">Lembap</span>
+                    </div>
+                    <div class="flex items-center gap-3">
                         <input type="range" id="moist_range" min="0" max="100" step="1" value="70" class="w-full">
-                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-                            <span>0% (Kering)</span>
-                            <span>60% (Kapasitas Lapang)</span>
-                            <span>100% (Jenuh)</span>
-                        </div>
+                        <div class="flex items-center gap-1"><input type="number" id="moist_num" min="0" max="100" step="1" value="70" class="w-20 rounded-lg border border-slate-300 px-2 py-1.5 text-center font-mono text-sm"><span class="text-xs">%</span></div>
                     </div>
+                </div>
 
-                    <!-- 3. Status N (Nitrogen) -->
+                <div class="grid gap-4 sm:grid-cols-3">
                     <div>
-                        <div class="flex justify-between items-center mb-1.5">
-                            <label class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
-                                <span>Kadar Hara Nitrogen (N)</span>
-                                <span id="n_status_badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Sedang</span>
-                            </label>
-                            <div class="flex items-center gap-1">
-                                <input type="number" id="n_num" min="0" max="100" step="1" value="45" class="w-16 text-center font-mono text-sm py-1 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 font-bold text-amber-700">
-                                <span class="text-xs text-slate-500 font-medium">%</span>
-                            </div>
+                        <div class="mb-1 flex items-center justify-between gap-2">
+                            <label class="text-sm font-semibold text-slate-700">Nitrogen (N)</label>
+                            <span id="n_status_badge" class="text-xs font-bold text-amber-700">Sedang</span>
                         </div>
-                        <input type="range" id="n_range" min="0" max="100" step="1" value="45" class="w-full">
-                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-                            <span>0% (Rendah / Defisit)</span>
-                            <span>50% (Sedang)</span>
-                            <span>100% (Sangat Tinggi)</span>
-                        </div>
+                        <div class="flex items-center gap-1"><input type="range" id="n_range" min="0" max="100" step="1" value="45" class="w-full"><input type="number" id="n_num" min="0" max="100" step="1" value="45" class="w-16 rounded-lg border border-slate-300 px-1 py-1.5 text-center text-sm"></div>
                     </div>
-
-                    <!-- 4. Status P (Fosfor / P2O5) -->
                     <div>
-                        <div class="flex justify-between items-center mb-1.5">
-                            <label class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
-                                <span>Kadar Hara Fosfor (P<sub>2</sub>O<sub>5</sub>)</span>
-                                <span id="p_status_badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">Sedang</span>
-                            </label>
-                            <div class="flex items-center gap-1">
-                                <input type="number" id="p_num" min="0" max="60" step="1" value="28" class="w-16 text-center font-mono text-sm py-1 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 font-bold text-purple-700">
-                                <span class="text-xs text-slate-500 font-medium">ppm</span>
-                            </div>
+                        <div class="mb-1 flex items-center justify-between gap-2">
+                            <label class="text-sm font-semibold text-slate-700">Fosfor (P)</label>
+                            <span id="p_status_badge" class="text-xs font-bold text-purple-700">Sedang</span>
                         </div>
-                        <input type="range" id="p_range" min="0" max="60" step="1" value="28" class="w-full">
-                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-                            <span>0 ppm (Rendah)</span>
-                            <span>30 ppm (Sedang)</span>
-                            <span>60 ppm (Tinggi)</span>
-                        </div>
+                        <div class="flex items-center gap-1"><input type="range" id="p_range" min="0" max="60" step="1" value="28" class="w-full"><input type="number" id="p_num" min="0" max="60" step="1" value="28" class="w-16 rounded-lg border border-slate-300 px-1 py-1.5 text-center text-sm"></div>
                     </div>
-
-                    <!-- 5. Status K (Kalium / K2O) -->
                     <div>
-                        <div class="flex justify-between items-center mb-1.5">
-                            <label class="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
-                                <span>Kadar Hara Kalium (K<sub>2</sub>O)</span>
-                                <span id="k_status_badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">Sedang</span>
-                            </label>
-                            <div class="flex items-center gap-1">
-                                <input type="number" id="k_num" min="0" max="60" step="1" value="25" class="w-16 text-center font-mono text-sm py-1 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 font-bold text-teal-700">
-                                <span class="text-xs text-slate-500 font-medium">ppm</span>
-                            </div>
+                        <div class="mb-1 flex items-center justify-between gap-2">
+                            <label class="text-sm font-semibold text-slate-700">Kalium (K)</label>
+                            <span id="k_status_badge" class="text-xs font-bold text-teal-700">Sedang</span>
                         </div>
-                        <input type="range" id="k_range" min="0" max="60" step="1" value="25" class="w-full">
-                        <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-                            <span>0 ppm (Rendah)</span>
-                            <span>30 ppm (Sedang)</span>
-                            <span>60 ppm (Tinggi)</span>
+                        <div class="flex items-center gap-1"><input type="range" id="k_range" min="0" max="60" step="1" value="25" class="w-full"><input type="number" id="k_num" min="0" max="60" step="1" value="25" class="w-16 rounded-lg border border-slate-300 px-1 py-1.5 text-center text-sm"></div>
+                    </div>
+                </div>
+
+                <div class="grid gap-3 border-t border-slate-100 pt-4 sm:grid-cols-2">
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-slate-600">2. Metode Fuzzy</label>
+                        <select id="fis_method" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium">
+                            <option value="mamdani" selected>Mamdani</option>
+                            <option value="sugeno">Sugeno</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-xs font-semibold text-slate-600">Luas Lahan</label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" id="land_area" min="0.01" max="1000" step="0.05" value="1.0" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                            <span class="text-sm text-slate-500">ha</span>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Configuration: Engine & Land Area -->
-                    <div class="pt-4 border-t border-slate-100 space-y-4">
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="text-xs font-semibold text-slate-600 block mb-1">Metode Inferensi</label>
-                                <select id="fis_method" class="w-full text-xs py-2 px-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 font-medium">
-                                    <option value="mamdani" selected>Mamdani (Fuzzy Area)</option>
-                                    <option value="sugeno">Sugeno (Weighted Avg)</option>
-                                </select>
-                            </div>
-                            <div id="defuzz_container">
-                                <label class="text-xs font-semibold text-slate-600 block mb-1">Defuzzifikasi</label>
-                                <select id="defuzz_method" class="w-full text-xs py-2 px-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 font-medium">
-                                    <option value="centroid" selected>Centroid (COG)</option>
-                                    <option value="bisector">Bisector (BOA)</option>
-                                    <option value="mom">Mean of Max (MOM)</option>
-                                </select>
-                            </div>
-                        </div>
+                <button type="button" onclick="calculateFertilizer()" class="w-full rounded-xl bg-emerald-600 py-3 font-bold text-white shadow-md hover:bg-emerald-700">
+                    Hitung Rekomendasi
+                </button>
+            </form>
+        </section>
 
-                        <div>
-                            <div class="flex justify-between items-center mb-1">
-                                <label class="text-xs font-semibold text-slate-600">Luas Lahan Sawah</label>
-                                <div class="flex items-center gap-1">
-                                    <input type="number" id="land_area" min="0.01" max="1000" step="0.05" value="1.0" class="w-20 text-center font-mono text-xs py-1 border border-slate-300 rounded-md font-bold">
-                                    <span class="text-xs text-slate-500">Hektar (ha)</span>
-                                </div>
-                            </div>
-                            <p class="text-[11px] text-slate-400">1 ha = 10.000 m². Nilai ini mengalikan dosis rekomendasi per hektar.</p>
-                        </div>
-                    </div>
-
-                    <!-- Action Button -->
-                    <button type="button" onclick="calculateFertilizer()" class="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition transform active:scale-95">
-                        <i data-lucide="zap" class="w-4 h-4"></i>
-                        <span>Hitung Rekomendasi Presisi</span>
-                    </button>
-                </form>
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="mb-4 flex items-start justify-between border-b border-slate-100 pb-3">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">3. Rekomendasi</h2>
+                    <p class="mt-0.5 text-xs text-slate-500" id="engine_badge_info">Metode: Mamdani</p>
+                </div>
+                <span class="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs text-emerald-700">
+                    <strong id="latency_val">0.00</strong> ms
+                </span>
             </div>
-        </div>
 
-        <!-- RESULTS & EXPLAINABLE AI -->
-        <div class="space-y-6">
-
-            <!-- Results Cards Header -->
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-                <div class="flex flex-wrap items-center justify-between border-b border-slate-100 pb-4 mb-5 gap-2">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>
-                            Hasil Rekomendasi Pemupukan
-                        </h2>
-                        <p class="text-xs text-slate-500 mt-0.5" id="engine_badge_info">Metode: Mamdani (Centroid Defuzzification)</p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs bg-emerald-50 text-emerald-700 font-mono px-2.5 py-1 rounded-md border border-emerald-200">
-                            Latency: <strong id="latency_val">0.00</strong> ms
-                        </span>
-                    </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div class="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                    <p class="text-xs font-bold text-amber-700">UREA</p>
+                    <p class="mt-1 text-3xl font-extrabold text-amber-900"><span id="urea_per_ha">0</span></p>
+                    <p class="text-xs text-amber-700">kg/ha</p>
+                    <p class="mt-2 border-t border-amber-200 pt-2 text-xs">Total: <strong id="urea_total">0</strong> kg</p>
                 </div>
-
-                <!-- 4 Fertilizer Dose Cards Grid -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-                    <!-- UREA -->
-                    <div class="bg-gradient-to-br from-amber-50 to-orange-50/50 p-4 rounded-xl border border-amber-200/80 relative">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-amber-700 mb-1">Pupuk Urea (N)</div>
-                        <div class="text-2xl sm:text-3xl font-extrabold text-amber-900 font-mono" id="urea_per_ha">0</div>
-                        <div class="text-xs text-amber-600 font-medium">kg / hektar</div>
-                        <div class="mt-2 pt-2 border-t border-amber-200/60 text-[11px] text-amber-800">
-                            Total: <strong id="urea_total" class="font-mono font-bold">0</strong> kg
-                        </div>
-                    </div>
-
-                    <!-- SP-36 -->
-                    <div class="bg-gradient-to-br from-purple-50 to-indigo-50/50 p-4 rounded-xl border border-purple-200/80 relative">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-purple-700 mb-1">Pupuk SP-36 (P)</div>
-                        <div class="text-2xl sm:text-3xl font-extrabold text-purple-900 font-mono" id="sp36_per_ha">0</div>
-                        <div class="text-xs text-purple-600 font-medium">kg / hektar</div>
-                        <div class="mt-2 pt-2 border-t border-purple-200/60 text-[11px] text-purple-800">
-                            Total: <strong id="sp36_total" class="font-mono font-bold">0</strong> kg
-                        </div>
-                    </div>
-
-                    <!-- KCL -->
-                    <div class="bg-gradient-to-br from-teal-50 to-emerald-50/50 p-4 rounded-xl border border-teal-200/80 relative">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-teal-700 mb-1">Pupuk KCl (K)</div>
-                        <div class="text-2xl sm:text-3xl font-extrabold text-teal-900 font-mono" id="kcl_per_ha">0</div>
-                        <div class="text-xs text-teal-600 font-medium">kg / hektar</div>
-                        <div class="mt-2 pt-2 border-t border-teal-200/60 text-[11px] text-teal-800">
-                            Total: <strong id="kcl_total" class="font-mono font-bold">0</strong> kg
-                        </div>
-                    </div>
-
-                    <!-- DOLOMIT -->
-                    <div class="bg-gradient-to-br from-slate-50 to-stone-100 p-4 rounded-xl border border-slate-300 relative">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-700 mb-1">Kapur Dolomit</div>
-                        <div class="text-2xl sm:text-3xl font-extrabold text-slate-800 font-mono" id="dolomite_per_ha">0</div>
-                        <div class="text-xs text-slate-500 font-medium">kg / hektar</div>
-                        <div class="mt-2 pt-2 border-t border-slate-200 text-[11px] text-slate-700">
-                            Total: <strong id="dolomite_total" class="font-mono font-bold">0</strong> kg
-                        </div>
-                    </div>
+                <div class="rounded-xl border border-purple-200 bg-purple-50 p-4">
+                    <p class="text-xs font-bold text-purple-700">SP-36</p>
+                    <p class="mt-1 text-3xl font-extrabold text-purple-900"><span id="sp36_per_ha">0</span></p>
+                    <p class="text-xs text-purple-700">kg/ha</p>
+                    <p class="mt-2 border-t border-purple-200 pt-2 text-xs">Total: <strong id="sp36_total">0</strong> kg</p>
                 </div>
-
-                <!-- Estimated Cost & Timing Breakdown -->
-                <div class="mt-5 p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                    <div>
-                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Estimasi Total Biaya Sarana Pupuk:</span>
-                        <div class="text-xl font-extrabold text-emerald-700 font-mono" id="total_cost_rp">Rp 0</div>
-                        <span class="text-[11px] text-slate-400">Berdasarkan acuan harga pupuk bersubsidi/retail resmi</span>
-                    </div>
-                    <div class="text-right sm:text-right">
-                        <span class="text-xs font-semibold text-slate-600 block">Jadwal Aplikasi yang Disarankan:</span>
-                        <span class="text-xs text-slate-500 font-medium">Dasar (0 HST) &bull; Susulan I (21 HST) &bull; Susulan II (42 HST)</span>
-                    </div>
+                <div class="rounded-xl border border-teal-200 bg-teal-50 p-4">
+                    <p class="text-xs font-bold text-teal-700">KCl</p>
+                    <p class="mt-1 text-3xl font-extrabold text-teal-900"><span id="kcl_per_ha">0</span></p>
+                    <p class="text-xs text-teal-700">kg/ha</p>
+                    <p class="mt-2 border-t border-teal-200 pt-2 text-xs">Total: <strong id="kcl_total">0</strong> kg</p>
+                </div>
+                <div class="rounded-xl border border-slate-300 bg-slate-50 p-4">
+                    <p class="text-xs font-bold text-slate-700">DOLOMIT</p>
+                    <p class="mt-1 text-3xl font-extrabold text-slate-800"><span id="dolomite_per_ha">0</span></p>
+                    <p class="text-xs text-slate-600">kg/ha</p>
+                    <p class="mt-2 border-t border-slate-200 pt-2 text-xs">Total: <strong id="dolomite_total">0</strong> kg</p>
                 </div>
             </div>
 
-            <!-- Defuzzification Aggregation Visualizer (Chart.js) -->
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-                <div class="flex items-center justify-between mb-4">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="activity" class="w-5 h-5 text-emerald-600"></i>
-                        <h3 class="text-base font-bold text-slate-900">Kurva Agregasi Defuzzifikasi (Mamdani Output Surface)</h3>
-                    </div>
-                    <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-mono">Real-time Surface</span>
-                </div>
-                <div class="h-64 relative">
-                    <canvas id="defuzzChart"></canvas>
-                </div>
+            <div class="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p class="text-xs font-semibold text-slate-500">ESTIMASI BIAYA PUPUK</p>
+                <p class="mt-1 text-2xl font-extrabold text-emerald-700" id="total_cost_rp">Rp 0</p>
             </div>
-
-            <!-- Explainable AI (XAI) Fired Rules Trace -->
-            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
-                <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="git-pull-request" class="w-5 h-5 text-indigo-600"></i>
-                        <h3 class="text-base font-bold text-slate-900">Jejak Penalaran Pakar (Fired Rules Trace &bull; XAI)</h3>
-                    </div>
-                    <span id="rules_count_badge" class="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2.5 py-1 rounded-full border border-indigo-200">
-                        0 Aturan Aktif
-                    </span>
-                </div>
-                <p class="text-xs text-slate-500 mb-3">
-                    Transparansi keputusan: Menampilkan aturan inferensi mana saja yang aktif dan memengaruhi dosis output beserta derajat kekuatan tembakan (Firing Strength &alpha;).
-                </p>
-
-                <div class="space-y-2.5 max-h-72 overflow-y-auto pr-1" id="fired_rules_container">
-                    <!-- Fired rules injected via JS -->
-                </div>
-            </div>
-
-        </div>
+        </section>
     </div>
 </div>
 {% endblock %}

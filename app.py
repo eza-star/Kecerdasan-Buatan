@@ -25,11 +25,6 @@ def index():
     """Halaman Dashboard Utama - Kalkulator Rekomendasi Pupuk Interaktif."""
     return flask.render_template("index.html")
 
-@app.route("/visualizer")
-def visualizer():
-    """Halaman Eksplorasi Kurva Keanggotaan & Basis Aturan."""
-    return flask.render_template("membership.html")
-
 @app.route("/evaluation")
 def evaluation():
     """Halaman Evaluasi Kinerja Model AI & Benchmark Agronomi."""
@@ -56,7 +51,6 @@ def api_predict():
         "p_level": 30.0,
         "k_level": 25.0,
         "method": "mamdani" | "sugeno",
-        "defuzz_method": "centroid" | "bisector" | "mom",
         "land_area_ha": 1.0 (opsional)
     }
     """
@@ -70,7 +64,7 @@ def api_predict():
             "k_level": float(data.get("k_level", 25.0))
         }
         method = data.get("method", "mamdani").lower()
-        defuzz_method = data.get("defuzz_method", "centroid").lower()
+        defuzz_method = "centroid"
         land_area_ha = float(data.get("land_area_ha", 1.0))
 
         if method == "sugeno":

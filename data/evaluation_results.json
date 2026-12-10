@@ -1,6 +1,6 @@
 {
   "total_scenarios": 20,
-  "evaluated_at": "2026-11-26 21:19:55",
+  "evaluated_at": "2026-12-10 19:46:24",
   "mamdani": {
     "by_variable": {
       "urea": {
@@ -41,9 +41,9 @@
     "overall_mape": 23.49,
     "global_correlation": 0.9652,
     "latency": {
-      "mean_ms": 2.73,
-      "min_ms": 1.676,
-      "max_ms": 4.22
+      "mean_ms": 2.409,
+      "min_ms": 1.361,
+      "max_ms": 4.591
     }
   },
   "sugeno": {
@@ -86,9 +86,9 @@
     "overall_mape": 17.79,
     "global_correlation": 0.9623,
     "latency": {
-      "mean_ms": 0.129,
-      "min_ms": 0.06,
-      "max_ms": 0.228
+      "mean_ms": 0.146,
+      "min_ms": 0.073,
+      "max_ms": 0.45
     }
   },
   "comparisons": [
