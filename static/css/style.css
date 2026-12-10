@@ -1,5 +1,5 @@
 /* Custom Styles for AgroFuzzy AI System */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Libre+Franklin:wght@400;500;600;700&family=Lora:wght@600;700&display=swap');
 
 :root {
     --primary: #10b981;
@@ -13,13 +13,17 @@
 }
 
 body {
-    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-family: 'Libre Franklin', 'Segoe UI', sans-serif;
     background-color: var(--bg-main);
     color: var(--text-primary);
 }
 
+h1, h2, h3 {
+    font-family: 'Lora', Georgia, serif;
+}
+
 .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'IBM Plex Mono', Consolas, monospace;
 }
 
 /* Custom Range Slider */

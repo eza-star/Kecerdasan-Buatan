@@ -264,19 +264,19 @@ function renderDefuzzChart(curves, outputs) {
                     type: 'linear',
                     title: { display: true, text: 'Nilai Output (kg/ha)', color: '#6b7280' },
                     grid: { color: '#f1f5f9' },
-                    ticks: { font: { size: 11, family: 'JetBrains Mono' } }
+                    ticks: { font: { size: 11, family: 'IBM Plex Mono' } }
                 },
                 y: {
                     min: 0, max: 1,
                     title: { display: true, text: 'Derajat Keanggotaan µ(y)', color: '#6b7280' },
                     grid: { color: '#f1f5f9' },
-                    ticks: { font: { size: 11, family: 'JetBrains Mono' } }
+                    ticks: { font: { size: 11, family: 'IBM Plex Mono' } }
                 }
             },
             plugins: {
                 legend: {
                     position: 'top',
-                    labels: { font: { size: 10, family: 'Plus Jakarta Sans' }, boxWidth: 14, padding: 10 }
+                    labels: { font: { size: 10, family: 'Libre Franklin' }, boxWidth: 14, padding: 10 }
                 },
                 tooltip: {
                     callbacks: {
